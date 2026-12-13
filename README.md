@@ -1,4 +1,24 @@
-# Adaptive Wavelet-Regression Based Cardiorespiratory Auscultation System
+# 🩺 Digital Stethoscope: Adaptive Wavelet-Regression Auscultation
+
+![MCU](https://img.shields.io/badge/MCU-STM32%20Black%20Pill%20(Cortex--M4)-1f2328?style=flat-square&logo=stmicroelectronics)
+![Python](https://img.shields.io/badge/Python-NumPy%20·%20SciPy%20·%20PyWavelets-1f2328?style=flat-square&logo=python)
+![ML](https://img.shields.io/badge/ML-scikit--learn-c8a24a?style=flat-square&logo=scikitlearn&logoColor=white)
+![Heart R²](https://img.shields.io/badge/heart%20R²-0.625-5ef2a8?style=flat-square&labelColor=0b1f17)
+![Lung R²](https://img.shields.io/badge/lung%20R²-0.637-5ef2a8?style=flat-square&labelColor=0b1f17)
+
+> **Adaptive Wavelet-Regression Based Cardiorespiratory Auscultation System.** An STM32 captures chest sounds
+> through a MAX4466 mic amplifier; Python DSP + ML separates the heart and lung sounds from noise.
+
+```mermaid
+flowchart LR
+    MIC["MAX4466<br/>mic amp"] --> ADC["STM32 ADC"] -- UART --> PC["Python"]
+    PC --> BP["Band-pass<br/>+ resample"] --> DWT["Symlet-15 DWT"]
+    DWT --> ML["Regression →<br/>threshold m"] --> TH["Soft threshold<br/>λ = m·σ"] --> IDWT["Inverse DWT"]
+    IDWT --> H["❤️ Heart"]
+    IDWT --> L["🫁 Lung"]
+```
+
+🎧 **Listen:** [heart_original.wav](heart_original.wav) → [heart_denoised.wav](heart_denoised.wav) · [lung_original.wav](lung_original.wav) → [lung_denoised.wav](lung_denoised.wav)
 
 ## Overview
 
@@ -60,6 +80,25 @@ The Gradient Boosting model achieved:
 - Captured approximately 88% of the oracle improvement for heart sound extraction.
 - Captured approximately 82% of the oracle improvement for lung sound extraction.
 - Outperformed the BayesShrink baseline on approximately 82% of heart recordings and 77% of lung recordings.
+
+## Repository guide
+
+| File | Purpose |
+|---|---|
+| `record_and_plot.py` | Record audio from the STM32 over serial and plot the waveform |
+| `digital_stethoscope.py` | Main pipeline: record → filter → adaptive wavelet denoise → save WAV |
+| `app.py` + `index.html` | Local Flask web dashboard around the pipeline |
+| `build_heart_dataset.py` / `build_lung_dataset.py` | Build training datasets from mixed recordings + ambient noise |
+| `train_stage1_d1_d4.py` / `stage1_lung_multiplier.py` | Train the threshold-multiplier regressors (patient-grouped CV) |
+| `*_model.joblib` | Trained models used at inference time |
+| `*_original.wav` / `*_denoised.wav` | Before / after audio samples |
+
+## Quick start
+
+```bash
+pip install -r requirements.txt
+python app.py --port COM3        # STM32 serial port; dashboard opens at http://127.0.0.1:5000
+```
 
 ## Applications
 
