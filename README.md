@@ -3,8 +3,8 @@
 ![MCU](https://img.shields.io/badge/MCU-STM32%20Black%20Pill%20(Cortex--M4)-1f2328?style=flat-square&logo=stmicroelectronics)
 ![Python](https://img.shields.io/badge/Python-NumPy%20·%20SciPy%20·%20PyWavelets-1f2328?style=flat-square&logo=python)
 ![ML](https://img.shields.io/badge/ML-scikit--learn-c8a24a?style=flat-square&logo=scikitlearn&logoColor=white)
-![Heart R²](https://img.shields.io/badge/heart%20R²-0.625-5ef2a8?style=flat-square&labelColor=0b1f17)
-![Lung R²](https://img.shields.io/badge/lung%20R²-0.637-5ef2a8?style=flat-square&labelColor=0b1f17)
+![Heart R²](https://img.shields.io/badge/heart%20threshold%20R²-0.625-5ef2a8?style=flat-square&labelColor=0b1f17)
+![Lung R²](https://img.shields.io/badge/lung%20threshold%20R²-0.637-5ef2a8?style=flat-square&labelColor=0b1f17)
 
 > **Adaptive Wavelet-Regression Based Cardiorespiratory Auscultation System.** An STM32 captures chest sounds
 > through a MAX4466 mic amplifier; Python DSP + ML separates the heart and lung sounds from noise.
@@ -76,15 +76,27 @@ Where:
 
 ## Results
 
-The system was evaluated using patient-grouped 5-fold cross-validation across recordings from 145 patients.
+The models were tested with 5-fold cross-validation on **145 recording sets from a clinical manikin** (the public
+HLS-CMDS dataset, credited below) with added hallway noise. All versions of a recording stay in the same fold.
 
 The Gradient Boosting model achieved:
 
-- **Heart Sound Extraction:** R² = 0.625
-- **Lung Sound Extraction:** R² = 0.637
+- **Heart threshold multiplier:** R² = 0.625
+- **Lung threshold multiplier:** R² = 0.637
 - Captured approximately 88% of the oracle improvement for heart sound extraction.
 - Captured approximately 82% of the oracle improvement for lung sound extraction.
 - Outperformed the BayesShrink baseline on approximately 82% of heart recordings and 77% of lung recordings.
+
+R² measures how well the model predicts the wavelet threshold multiplier, not the sound quality. The recordings
+cover 10 heart and 6 lung sound types, and the same types appear in training and test folds, so results on new
+sound types may be lower. Nothing here has been tested on patients.
+
+### Dataset
+
+Y. Torabi, S. Shirani and J. P. Reilly, "Descriptor: Heart and Lung Sounds Dataset Recorded from a Clinical Manikin
+using Digital Stethoscope (HLS-CMDS)," *IEEE Data Descriptions*, 2025.
+[doi:10.1109/IEEEDATA.2025.3566012](https://doi.org/10.1109/IEEEDATA.2025.3566012). Licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The recordings were resampled, mixed and had noise added.
 
 ## Repository guide
 
@@ -94,7 +106,7 @@ The Gradient Boosting model achieved:
 | `digital_stethoscope.py` | Main pipeline: record → filter → adaptive wavelet denoise → save WAV |
 | `app.py` + `index.html` | Local Flask web dashboard around the pipeline |
 | `build_heart_dataset.py` / `build_lung_dataset.py` | Build training datasets from mixed recordings + ambient noise |
-| `train_stage1_d1_d4.py` / `stage1_lung_multiplier.py` | Train the threshold-multiplier regressors (patient-grouped CV) |
+| `train_stage1_d1_d4.py` / `stage1_lung_multiplier.py` | Train the threshold-multiplier regressors (cross-validation grouped by recording) |
 | `*_model.joblib` | Trained models used at inference time |
 | `*_original.wav` / `*_denoised.wav` | Before / after audio samples |
 
