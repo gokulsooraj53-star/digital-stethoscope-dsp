@@ -18,6 +18,11 @@ flowchart LR
     IDWT --> L["🫁 Lung"]
 ```
 
+<p align="center">
+  <img src="docs/stethoscope.jpg" alt="The finished digital stethoscope, held up by hand" height="420"/>
+  <img src="docs/stm32-black-pill.jpg" alt="STM32 Black Pill mounted on the stethoscope tube" height="420"/>
+</p>
+
 🎧 **Listen:** [heart_original.wav](heart_original.wav) → [heart_denoised.wav](heart_denoised.wav) · [lung_original.wav](lung_original.wav) → [lung_denoised.wav](lung_denoised.wav)
 
 ## Overview
